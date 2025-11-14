@@ -1,147 +1,126 @@
 import React, { useState } from "react";
 
-function PricingForm() {
-  const [type, setType] = useState("flat");
+function CouponForm() {
+  const [code, setCode] = useState("");
+  const [type, setType] = useState("percent"); // 'percent' or 'flat'
+  const [value, setValue] = useState("");
+  const [maxUsage, setMaxUsage] = useState(1);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [active, setActive] = useState(true);
 
-  const [flatPrice, setFlatPrice] = useState("");
-  const [sizes, setSizes] = useState({ small: "", medium: "", large: "" });
-  const [days, setDays] = useState({ weekday: "", weekend: "" });
-  const [slabs, setSlabs] = useState([{ from: "", to: "", price: "" }]);
+  const [errors, setErrors] = useState([]);
+  const [success, setSuccess] = useState("");
 
-  const handleSlabChange = (index, field, value) => {
-    const newSlabs = [...slabs];
-    newSlabs[index][field] = value;
-    setSlabs(newSlabs);
-  };
+  const validate = () => {
+    const errs = [];
 
-  const addSlab = () => {
-    setSlabs([...slabs, { from: "", to: "", price: "" }]);
-  };
+    if (!code.trim()) errs.push("Coupon code is required.");
+    if (!value || Number(value) <= 0) errs.push("Value must be greater than 0.");
+    if (type === "percent" && Number(value) > 100)
+      errs.push("Percent value cannot exceed 100%.");
+    if (!Number.isInteger(Number(maxUsage)) || Number(maxUsage) < 1)
+      errs.push("Max usage must be an integer ≥ 1.");
+    if (!startDate) errs.push("Start date is required.");
+    if (!endDate) errs.push("End date is required.");
+    if (startDate && endDate && new Date(startDate) > new Date(endDate))
+      errs.push("Start date cannot be after end date.");
 
-  const removeSlab = (index) => {
-    const newSlabs = slabs.filter((_, i) => i !== index);
-    setSlabs(newSlabs);
+    return errs;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const data = { type, flatPrice, sizes, days, slabs };
-    console.log("Form Data:", data);
+    setErrors([]);
+    setSuccess("");
+
+    const errs = validate();
+    if (errs.length > 0) {
+      setErrors(errs);
+      return;
+    }
+
+    // Build coupon object ready to send to API
+    const coupon = {
+      code: code.trim().toUpperCase(),
+      type,
+      value: Number(value),
+      maxUsage: Number(maxUsage),
+      startDate,
+      endDate,
+      active,
+    };
+
+    console.log("Coupon to send:", coupon);
+    setSuccess("Coupon created (check console).");
+
+    setCode("");
+    setValue("");
+    setMaxUsage(1);
+    setStartDate("");
+    setEndDate("");
+    setActive(true);
   };
 
   return (
-    <div style={{ padding: "20px", fontFamily: "Arial" }}>
-      <h2>🍕 Pizza Pricing Form</h2>
+    <div style={{ padding: 20, fontFamily: "Arial" }}>
+      <h2>🏷️ Create Coupon (simple)</h2>
 
-      {/* Pricing Type Selector */}
-      <label>Choose Pricing Type: </label>
-      <select value={type} onChange={(e) => setType(e.target.value)}>
-        <option value="flat">Flat</option>
-        <option value="size">Size-based</option>
-        <option value="day">Day-wise</option>
-        <option value="slab">Slab-based</option>
-      </select>
-
-      <hr />
-
-      {/* Flat Price */}
-      {type === "flat" && (
+      <form onSubmit={handleSubmit}>
         <div>
-          <label>Flat Price (₹): </label>
-          <input
-            type="number"
-            value={flatPrice}
-            onChange={(e) => setFlatPrice(e.target.value)}
-          />
+          <label>Code: </label>
+          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="WELCOME10" />
+        </div>
+
+        <div style={{ marginTop: 8 }}>
+          <label>Type: </label>
+          <select value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="percent">Percent (%)</option>
+            <option value="flat">Flat (₹)</option>
+          </select>
+        </div>
+
+        <div style={{ marginTop: 8 }}>
+          <label>Value: </label>
+          <input type="number" value={value} onChange={(e) => setValue(e.target.value)} placeholder={type === "percent" ? "10" : "100"} />
+        </div>
+
+        <div style={{ marginTop: 8 }}>
+          <label>Max Usage: </label>
+          <input type="number" value={maxUsage} onChange={(e) => setMaxUsage(e.target.value)} min="1" />
+        </div>
+
+        <div style={{ marginTop: 8 }}>
+          <label>Start Date: </label>
+          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+        </div>
+
+        <div style={{ marginTop: 8 }}>
+          <label>End Date: </label>
+          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+        </div>
+
+        <div style={{ marginTop: 8 }}>
+          <label>
+            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Active
+          </label>
+        </div>
+
+        <button style={{ marginTop: 12 }} type="submit">Create Coupon</button>
+      </form>
+
+      {errors.length > 0 && (
+        <div style={{ marginTop: 12, color: "red" }}>
+          <strong>Errors:</strong>
+          <ul>
+            {errors.map((er, i) => <li key={i}>{er}</li>)}
+          </ul>
         </div>
       )}
 
-      {/* Size-based Price */}
-      {type === "size" && (
-        <div>
-          <h4>Size Based Pricing</h4>
-          <label>Small (₹): </label>
-          <input
-            type="number"
-            value={sizes.small}
-            onChange={(e) => setSizes({ ...sizes, small: e.target.value })}
-          />
-          <br />
-          <label>Medium (₹): </label>
-          <input
-            type="number"
-            value={sizes.medium}
-            onChange={(e) => setSizes({ ...sizes, medium: e.target.value })}
-          />
-          <br />
-          <label>Large (₹): </label>
-          <input
-            type="number"
-            value={sizes.large}
-            onChange={(e) => setSizes({ ...sizes, large: e.target.value })}
-          />
-        </div>
-      )}
-
-      {/* Day-wise Price */}
-      {type === "day" && (
-        <div>
-          <h4>Day Wise Pricing</h4>
-          <label>Weekday Price (₹): </label>
-          <input
-            type="number"
-            value={days.weekday}
-            onChange={(e) => setDays({ ...days, weekday: e.target.value })}
-          />
-          <br />
-          <label>Weekend Price (₹): </label>
-          <input
-            type="number"
-            value={days.weekend}
-            onChange={(e) => setDays({ ...days, weekend: e.target.value })}
-          />
-        </div>
-      )}
-
-      {/* Slab-based Pricing */}
-      {type === "slab" && (
-        <div>
-          <h4>Slab Based Pricing</h4>
-          {slabs.map((slab, index) => (
-            <div key={index} style={{ marginBottom: "10px" }}>
-              <input
-                type="number"
-                placeholder="From"
-                value={slab.from}
-                onChange={(e) => handleSlabChange(index, "from", e.target.value)}
-              />
-              <input
-                type="number"
-                placeholder="To"
-                value={slab.to}
-                onChange={(e) => handleSlabChange(index, "to", e.target.value)}
-              />
-              <input
-                type="number"
-                placeholder="Price"
-                value={slab.price}
-                onChange={(e) => handleSlabChange(index, "price", e.target.value)}
-              />
-              <button type="button" onClick={() => removeSlab(index)}>
-                ❌
-              </button>
-            </div>
-          ))}
-          <button type="button" onClick={addSlab}>
-            ➕ Add Slab
-          </button>
-        </div>
-      )}
-
-      <hr />
-      <button onClick={handleSubmit}>Submit</button>
+      {success && <div style={{ marginTop: 12, color: "green" }}>{success}</div>}
     </div>
   );
 }
 
-export default PricingForm;
+export default CouponForm;
