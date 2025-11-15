@@ -1,67 +1,62 @@
 import React, { useState } from "react";
 
-function PromoCodeExample() {
-  const [cartAmount, setCartAmount] = useState("");
-  const [promoCode, setPromoCode] = useState("");
-  const [message, setMessage] = useState("");
+function MinAmountPromo() {
+  const [cart, setCart] = useState("");
+  const [promoInput, setPromoInput] = useState("");
+  const [msg, setMsg] = useState("");
 
+  // A simple promo condition
   const promo = {
-    code: "git ",
-    type: "percent",
-    value: 10,
-    minAmount: 200,        // valid only if cart ≥ 200
-    active: true,
+    code: "SAVE50",
+    minAmount: 200,   // must have cart ≥ 200
+    discount: 50,
+    active: true
   };
 
   const applyPromo = () => {
-    if (promoCode !== promo.code) {
-      setMessage("❌ Invalid promo code!");
+    if (promoInput !== promo.code) {
+      setMsg("❌ Invalid promo code!");
       return;
     }
 
     if (!promo.active) {
-      setMessage("❌ Promo code is not active!");
+      setMsg("❌ Promo not active");
       return;
     }
 
-    if (Number(cartAmount) < promo.minAmount) {
-      setMessage(`❌ Minimum order ₹${promo.minAmount} required.`);
+    if (promoInput <= promo.minAmount) {
+      setMsg(`❌ Minimum order ₹${promo.minAmount} required.`);
       return;
     }
 
-    const discount =
-      promo.type === "percent"
-        ? (promo.value / 100) * Number(cartAmount)
-        : promo.value;
-
-    setMessage(`✔️ Promo applied! You saved ₹${discount}`);
+    setMsg(`✔ Promo applied! You saved ₹${promo.discount}`);
   };
 
   return (
     <div style={{ padding: 20 }}>
-      <h2>🎉 Promo Code Example</h2>
+      <h3>🟦 Minimum Amount Condition</h3>
 
       <input
         type="number"
         placeholder="Cart Amount"
-        value={cartAmount}
-        onChange={(e) => setCartAmount(e.target.value)}
+        value={cart}
+        onChange={(e) => setCart(e.target.value)}
       />
 
       <input
-        placeholder="Enter Promo Code"
-        value={promoCode}
-        onChange={(e) => setPromoCode(e.target.value)}
+        placeholder="Promo Code"
+        value={promoInput}
         style={{ marginLeft: 10 }}
+        onChange={(e) => setPromoInput(e.target.value)}
       />
 
       <button onClick={applyPromo} style={{ marginLeft: 10 }}>
         Apply
       </button>
 
-      <p style={{ marginTop: 10 }}>{message}</p>
+      <p style={{ marginTop: 10 }}>{msg}</p>
     </div>
   );
 }
 
-export default PromoCodeExample;
+export default MinAmountPromo;
