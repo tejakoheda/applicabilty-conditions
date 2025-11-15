@@ -24,7 +24,7 @@ function MinAmountPromo() {
       return;
     }
 
-    if (promoInput <= promo.minAmount) {
+    if (Number(cart) < promo.minAmount) {
       setMsg(`❌ Minimum order ₹${promo.minAmount} required.`);
       return;
     }
